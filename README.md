@@ -1,10 +1,30 @@
-# Little Blue States
+# The Price of Getting It Up
 
-**Medicare doesn't pay for Viagra.** Federal law has excluded erectile-dysfunction drugs from Medicare's drug benefit since 2007, yet CMS data shows 327,372 Viagra claims in 2013. They were paid as optional plan extras, and for most of a decade nearly all of them came from Florida, mostly Miami. The story then follows the patent cliff, the national spread of the extra, the brand's price, and the cash market Medicare can't see. It ends with an interactive state map.
+An interactive story about what happens to the price of a medicine when competitors can make it. The headline compares two 2019 U.S. averages for the same strength of generic sildenafil. The acquisition benchmark was $0.4986 per 100 mg tablet. Chain pharmacies listed a mean cash price of $42.20. The samples differ, and the retail study did not observe actual patient payments.
 
-## Data
+## Development
 
-Every number in the story is computed by a DuckDB query in `sql/` from raw public files:
+Use Node 22.12+ or 24. The site uses React, TypeScript and Vite.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+The production build reads the checked-in snapshots. The page loads the map only when a reader expands it and loads provider data on selection. Fonts and illustrations are local. The GitHub Pages workflow publishes `dist/` on a push to main.
+
+## Reporting
+
+The article includes a CSV download and linked methods. `src/prices.ts` extracts the monthly and weekly series. `03-patent-cliff.sql` produces the medians, `04-brand-price.sql` the annual means and full-precision ratios, and `05-who-pays.sql` the plan counts. The monthly and annual series use different summaries. The first generic year begins in April 2018. Annual comparisons stop at December 2025.
+
+`data/manual/chain-prices.json` transcribes the chain pharmacy figures from [Nabavizadeh et al., table 2](https://escholarship.org/content/qt5qs2f3xb/qt5qs2f3xb.pdf). The multi-drug example in `src/Comparison.tsx` uses the invoice reductions in the [FDA competition study](https://www.fda.gov/media/133509/download). The map combines all sildenafil indications and strengths, so it cannot measure erectile dysfunction use.
+
+## Data refresh
+
+The repository also contains exploratory analyses from earlier versions.
 
 | Source | Script | Used for |
 |---|---|---|
@@ -23,24 +43,6 @@ npm run data:raw     # fetch raw extracts into data/raw/ (gitignored, ~15 min)
 npm run data:story   # run sql/*.sql → src/data/story/*.json
 ```
 
-`sql/07-checks.sql` holds the independent checks shown at the bottom of the page: reconciliation against CMS Spending by Drug, the pre-registered FDA dates, NADAC against cost per claim, and Pfizer revenue. Two of them fail, and the page says so.
+Run `npm run data:build` separately to refresh the map. The `data:providers`, `data:providers:history` and `data:city-coordinates` scripts build its provider layers.
 
-The map still uses `npm run data:build` and the `data:providers*` scripts described in earlier commits.
-
-## Development
-
-```sh
-npm install
-npm run dev
-```
-
-`npm run build` refreshes the data snapshot, type-checks the app, and produces the production bundle.
-
-## Roadmap
-
-1. **Map MVP (complete):** normalized 2024 data, selectable state map, metrics, brand filter, and state profile.
-2. **The blue-to-beige story (complete):** 2013–2024 time machine, generic-share trend, and a deeper state receipt.
-3. **Provider layer (complete):** add 2024 city and specialty aggregates from CMS's provider-and-drug release, explicitly labeled as prescriber practice locations.
-4. **Fair comparisons (complete):** claims per 1,000 Part D enrollees view.
-5. **Data story (complete):** six sourced chapters plus independent checks.
-6. **Ship:** visual/accessibility QA, deployment, and an automated data-refresh check.
+Run `npm test` after a refresh. Tests guard the dated claims in the article and check for missing time points. The exploratory checks in `sql/07-checks.sql` do not all pass. In particular, the early changes in Pfizer sales and Medicare claims do not consistently agree. The article treats those as separate measures and does not use Medicare claims to estimate sales.

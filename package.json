@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run data:build && tsc -b && vite build",
+    "build": "tsc -b && vite build",
     "preview": "vite preview",
     "data:build": "node scripts/build-data.mjs",
     "data:providers": "node scripts/build-provider-footprint.mjs",
@@ -18,7 +18,8 @@
     "data:raw:medicaid": "node scripts/raw-sdud.mjs",
     "data:raw:enrollment": "node scripts/raw-enrollment.mjs",
     "data:raw:formulary": "node scripts/raw-formulary.mjs",
-    "data:story": "node scripts/build-story.mjs"
+    "data:story": "node scripts/build-story.mjs",
+    "test": "node --test scripts/story.test.mjs"
   },
   "dependencies": {
     "csv-parse": "^7.0.2",
