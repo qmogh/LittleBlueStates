@@ -175,7 +175,7 @@ function Patents() {
       <div className="locks">
         <div>
           <Lock open />
-          <h3>Patent no. 1: the molecule</h3>
+          <h3>Patent no. 1: the molecule</h3>
           <p>
             Nobody else can make sildenafil, the chemical in the pill.{" "}
             <em>For anything.</em>
@@ -183,7 +183,7 @@ function Patents() {
         </div>
         <div>
           <Lock />
-          <h3>Patent no. 2: the idea</h3>
+          <h3>Patent no. 2: the idea</h3>
           <p>
             Nobody else can sell sildenafil <em>for erections.</em> Discovering
             what it did counted as its own invention.
