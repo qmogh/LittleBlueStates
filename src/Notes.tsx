@@ -202,7 +202,7 @@ export function Notes() {
             <a href="https://pharmaoffer.com/api-excipient-supplier/transactions/sildenafil-citrate">
               a trade tracker
             </a>{" "}
-            put at $68.70 a kilogram on average in the year to May 2026. It
+            put at $64.26 a kilogram on average when we checked in December 2026. It
             leaves out shipping, profit and the cost of getting a generic
             approved.
           </p>

@@ -4,9 +4,9 @@ import { whole } from "./prices";
 
 const FIRST = 985_000_000;
 // Our estimate of what one 100 mg tablet costs to make, after Hill et al. (2018):
-// 140 mg of sildenafil citrate at about $69/kg, as much again in filler at
+// 140 mg of sildenafil citrate at about $64/kg, as much again in filler at
 // $2.63/kg, and a cent to press, coat and pack it. Rounded to the cent.
-const NEXT = Math.round(100 * (0.00014 * 68.7 + 0.00014 * 2.63 + 0.01)) / 100;
+const NEXT = Math.round(100 * (0.00014 * 64.26 + 0.00014 * 2.63 + 0.01)) / 100;
 const cents = Math.round(NEXT * 100) + "¢";
 const SHOWN = 60;
 
