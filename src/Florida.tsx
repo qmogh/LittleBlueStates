@@ -1,9 +1,7 @@
-import { useRef } from "react";
 import miami from "./data/story/02-miami.json";
 import snapshot from "./data/sildenafil-2024.json";
 import { path, topologyStates } from "./geo";
 import { BluePill } from "./Tulip";
-import { useSeen } from "./motion";
 import { whole } from "./prices";
 
 const YEAR = 2015;
@@ -29,7 +27,7 @@ const pills = states
   .sort((a, b) => a.n - b.n)
   .flatMap(({ code, n }) => {
     const shape = topologyStates.features.find((f) => String(f.id).padStart(2, "0") === codes.get(code));
-    // The projection has no Puerto Rico, so its pill goes on the stand-in island drawn below.
+    // The projection has no Puerto Rico, so its pill floats in the ocean.
     let [cx, cy] = shape ? path.centroid(shape) : [NaN, NaN];
     if (Number.isNaN(cx)) [cx, cy] = [905, 585];
     if (code === "FL") cx += 14;
@@ -41,8 +39,6 @@ const pills = states
   });
 
 export function Florida() {
-  const map = useRef<HTMLElement>(null);
-  const seen = useSeen(map, 0.5);
   return (
     <section className="florida">
       <div className="prose">
@@ -55,18 +51,23 @@ export function Florida() {
         </p>
         <p>Here are 100 pills to stand in for all of them.</p>
       </div>
-      <figure ref={map}>
-        <svg viewBox="60 20 900 620" className={seen ? "rain" : ""} role="img" aria-label={`Of every 100 Medicare Viagra prescriptions in ${YEAR}, 93 were written in Florida, 3 in New York and 1 each in four other places.`}>
+      <figure>
+        <svg viewBox="60 20 900 620" role="group" aria-label={`Of every 100 Medicare Viagra prescriptions in ${YEAR}, 93 were written in Florida, 3 in New York and 1 each in four other places.`}>
           {topologyStates.features.map((f) => (
             <path key={String(f.id)} d={path(f) ?? undefined} className={String(f.id) === "12" ? "fl" : ""} />
           ))}
-          {/* AlbersUsa leaves Puerto Rico out, so it gets a stand-in island. */}
-          <rect x="884" y="577" width="42" height="17" rx="7" className="island" />
           {pills.map((p, i) => (
-            <g key={i} transform={`translate(${p.x} ${p.y}) scale(.33)`}>
-              <g className="drop" style={{ animationDelay: `${i * 26}ms` }}>
+            <g key={i} transform={`translate(${p.x} ${p.y})`} className={p.code === "PR" ? "adrift" : ""} {...(p.code === "PR" && { tabIndex: 0, role: "img", "aria-label": "Puerto Rico" })}>
+              <g transform="scale(.33)">
                 <BluePill />
               </g>
+              {/* The big invisible circle makes it easy to hover or tap. */}
+              {p.code === "PR" && (
+                <>
+                  <circle r="38" fill="transparent" />
+                  <text y="32" textAnchor="middle">(Puerto Rico)</text>
+                </>
+              )}
             </g>
           ))}
         </svg>

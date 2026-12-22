@@ -350,7 +350,7 @@ export function Notes() {
             Each of the 100 pills stands for 1% of brand-name Viagra claims in
             Medicare Part D in 2015, with leftovers going to the states with the
             largest remainders. Claims are counted by where the prescriber
-            works. The small island southeast of Florida is Puerto Rico. CMS
+            works. The pill floating southeast of Florida is Puerto Rico’s. CMS
             hides very small counts.
           </p>
         </section>
