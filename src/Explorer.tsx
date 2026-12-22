@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import snapshot from "./data/sildenafil-2024.json";
 import miamiStory from "./data/story/02-miami.json";
 import { path, projection, topologyStates } from "./geo";
+import { Bloom } from "./Tulip";
 import "./explorer.css";
 
 type BrandKey = "generic" | "viagra" | "revatio";
@@ -144,18 +145,12 @@ function valueFor(state: State, view: ViewKey, year: number) {
           ? (per1000ByYear.get(year)?.get(state.code) ?? 0)
           : state.claims;
 }
+// White to Viagra blue. Shares run 0 to 100%; the rest run 0 to the top state.
+const isShare = (view: ViewKey) =>
+  view === "genericShare" || view === "seniorShare";
 function fillFor(value: number, max: number, view: ViewKey) {
-  if (view === "genericShare")
-    return `hsl(${221 - value * 182} 52% ${84 - value * 42}%)`;
-  if (view === "seniorShare")
-    return `hsl(${183 - value * 55} 42% ${88 - value * 36}%)`;
-
-  const t = Math.sqrt(value / max);
-  const [from, to] = [
-    [235, 239, 252],
-    [27, 58, 194],
-  ];
-  return `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * t)).join(",")})`;
+  const t = isShare(view) ? value : Math.sqrt(value / max);
+  return `color-mix(in srgb, var(--blue) ${(100 * t).toFixed(1)}%, white)`;
 }
 function nationalShare(states: State[], brand: BrandKey) {
   const claims = states.reduce((sum, state) => sum + state.claims, 0);
@@ -165,9 +160,9 @@ function nationalShare(states: State[], brand: BrandKey) {
 }
 
 function TrendChart({ stateSeries }: { stateSeries: State[] }) {
-  const width = 285;
-  const height = 115;
-  const pad = { top: 11, right: 4, bottom: 19, left: 2 };
+  const width = 300;
+  const height = 165;
+  const pad = { top: 34, right: 18, bottom: 24, left: 4 };
   const x = (index: number) =>
     pad.left +
     index * ((width - pad.left - pad.right) / (stateSeries.length - 1));
@@ -184,10 +179,11 @@ function TrendChart({ stateSeries }: { stateSeries: State[] }) {
     .join(" ");
   return (
     <div className="trend">
+      <h3>Generic share of claims</h3>
       <div className="chart-label">
         <span>
           <i className="state-dot" />
-          This state
+          {stateSeries[0].name}
         </span>
         <span>
           <i className="nation-dot" />
@@ -196,6 +192,7 @@ function TrendChart({ stateSeries }: { stateSeries: State[] }) {
       </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
+        role="img"
         aria-label="Generic sildenafil share over time"
       >
         <line
@@ -209,12 +206,18 @@ function TrendChart({ stateSeries }: { stateSeries: State[] }) {
           50% generic
         </text>
         <polyline points={nationalPoints} className="national-line" />
+        <polyline points={points} className="stem-edge" />
         <polyline points={points} className="state-line" />
+        <g
+          transform={`translate(${x(stateSeries.length - 1)} ${y(share(stateSeries.at(-1)!, "generic"))}) scale(.3)`}
+        >
+          <Bloom color="white" />
+        </g>
         {stateSeries.map((_, index) => (
           <text
             key={years[index]}
             x={x(index)}
-            y={height - 2}
+            y={height - 4}
             textAnchor={
               index === 0
                 ? "start"
@@ -235,12 +238,10 @@ function TrendChart({ stateSeries }: { stateSeries: State[] }) {
 
 function ProviderFootprint({
   footprint,
-  year,
   activeCity,
   onCitySelect,
 }: {
   footprint: ProviderState;
-  year: number;
   activeCity: string | null;
   onCitySelect: (city: string) => void;
 }) {
@@ -251,8 +252,7 @@ function ProviderFootprint({
   return (
     <section className="provider-footprint">
       <div className="provider-footprint-heading">
-        <span>Top cities in {year}</span>
-        <small>Claims</small>
+        <h3>Top cities, by claims</h3>
       </div>
       <div className="city-list">
         {cities.map((city) => (
@@ -273,17 +273,18 @@ function ProviderFootprint({
       </div>
       {activeCity && (
         <p className="city-detail">
-          {activeCity} ·{" "}
+          {activeCity}:{" "}
           {number.format(
             cities.find((city) => city.city === activeCity)?.claims ?? 0,
           )}{" "}
-          reported claims ·{" "}
+          claims from{" "}
           {number.format(
             cities.find((city) => city.city === activeCity)?.providers ?? 0,
           )}{" "}
           providers
         </p>
       )}
+      <h3>Who prescribed it</h3>
       <div className="specialty-list">
         {specialties.map((specialty) => (
           <span key={specialty.specialty}>
@@ -327,7 +328,7 @@ function ProviderCityDots({
             key={city.city}
             cx={point[0]}
             cy={point[1]}
-            r={(2.5 + 3.5 * Math.sqrt(city.claims / cityMax)) / zoom}
+            r={(6 + 9 * Math.sqrt(city.claims / cityMax)) / zoom}
             className={
               city.city === activeCity ? "practice-dot active" : "practice-dot"
             }
@@ -433,7 +434,7 @@ export default function Explorer() {
     : 1;
   const mapTransform = selectedShape
     ? `translate(480 310) scale(${zoom}) translate(${-centerX} ${-centerY})`
-    : "translate(0 0) scale(1)";
+    : "translate(480 310) scale(1.2) translate(-480 -310)";
   const minManualMapScale = selectedShape ? 1 / zoom : 1;
   const zoomProgress = selectedShape
     ? (manualMapView.scale - minManualMapScale) / (1 - minManualMapScale)
@@ -552,10 +553,6 @@ export default function Explorer() {
       </div>
       <div className="explorer">
         <div className="map-wrap">
-          <div className="map-title">
-            <span>{viewLabels[view]}</span>
-            <small>Darker = more</small>
-          </div>
           <div className="map-frame">
             <div className="map-controls" aria-label="Map controls">
               <button
@@ -692,6 +689,11 @@ export default function Explorer() {
                 </g>
               </g>
             </svg>
+            <div className="legend">
+              {isShare(view) ? "0%" : "0"}
+              <i />
+              {isShare(view) ? "100%" : formatValue(max, view)}
+            </div>
             {hovered && hovered.fips !== selected?.fips && (
               <div className="tooltip">
                 <strong>{hovered.name}</strong>
@@ -702,9 +704,8 @@ export default function Explorer() {
         </div>
         {selected ? (
           <aside className="receipt" key={`${selected.fips}-${year}`}>
-            <p className="receipt-label">SILDENAFIL CLAIMS · {year}</p>
+            <p className="receipt-label">Sildenafil claims in {year}</p>
             <div className="state-heading">
-              <span>{selected.code}</span>
               <h2>{selected.name}</h2>
             </div>
             <p className="receipt-lede">
@@ -732,7 +733,7 @@ export default function Explorer() {
                 <strong>{percent.format(seniorShare(selected))}</strong>
               </div>
               <div>
-                <span>Avg. cost per claim</span>
+                <span>Average cost per claim</span>
                 <strong>{dollars.format(costPerClaim(selected))}</strong>
               </div>
               <div>
@@ -741,9 +742,9 @@ export default function Explorer() {
               </div>
             </div>
             <div className="brand-mix">
-              <span>Share of claims by drug</span>
+              <h3>Which pill</h3>
               {(["generic", "viagra", "revatio"] as BrandKey[]).map((brand) => (
-                <div key={brand}>
+                <div key={brand} className={brand}>
                   <label>
                     {brand === "generic"
                       ? "Generic sildenafil"
@@ -759,21 +760,19 @@ export default function Explorer() {
             {providers && (
               <ProviderFootprint
                 footprint={providers.state}
-                year={year}
                 activeCity={selectedCity}
                 onCitySelect={setSelectedCity}
               />
             )}
             <p className="rank-note">
-              Rank by {viewLabels[view].toLowerCase()} — {rank} of{" "}
-              {current.states.length} locations.
+              No. {rank} of {current.states.length} for{" "}
+              {viewLabels[view][0].toLowerCase() + viewLabels[view].slice(1)}.
             </p>
           </aside>
         ) : (
           <aside className="receipt federal-receipt" key={`federal-${year}`}>
-            <p className="receipt-label">SILDENAFIL CLAIMS · {year}</p>
+            <p className="receipt-label">Sildenafil claims in {year}</p>
             <div className="state-heading">
-              <span>US</span>
               <h2>United States</h2>
             </div>
             <div className="stat-grid">
@@ -790,14 +789,14 @@ export default function Explorer() {
                 <strong>{percent.format(nationalSeniorShare)}</strong>
               </div>
               <div>
-                <span>Avg. cost per claim</span>
+                <span>Average cost per claim</span>
                 <strong>{dollars.format(nationalCostPerClaim)}</strong>
               </div>
             </div>
             <div className="brand-mix">
-              <span>Share of claims by drug</span>
+              <h3>Which pill</h3>
               {(["generic", "viagra", "revatio"] as BrandKey[]).map((brand) => (
-                <div key={brand}>
+                <div key={brand} className={brand}>
                   <label>
                     {brand === "generic"
                       ? "Generic sildenafil"

@@ -304,7 +304,7 @@ footer { background: #fff; padding: 90px 0 50px; font-size: 17px; }
 .notes > section p { grid-column: 2; max-width: 640px; }
 .notes > section p + p { margin-top: 0.9em; }
 .notes details { border-block: 2px solid var(--ink); }
-.notes summary { font: 400 24px var(--display); padding: 20px 0; list-style: none; display: flex; justify-content: space-between; }
+.notes summary { font: 400 24px var(--display); padding: 20px 6px 20px 0; list-style: none; display: flex; justify-content: space-between; }
 .notes summary::-webkit-details-marker { display: none; }
 .notes details[open] summary span { rotate: 45deg; }
 .end-links { display: flex; justify-content: space-between; margin-top: 34px; }
