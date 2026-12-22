@@ -24,7 +24,8 @@ Sources and methods are at the bottom of the page, with a CSV download. `src/pri
 |---|---|---|
 | Cover, 1996 trial | `Cover.tsx` | Published studies |
 | 100 drugs | `Duds.tsx` | BIO phase success rates, 2011–2020 |
-| Price garden | `Garden.tsx` | `03-patent-cliff` (NADAC). The weed is 5 × generic 20 mg |
+| Pill no. 1 and no. 2 | `Press.tsx` | JAMA cost study, `06-cash` |
+| Two patents, price garden, gate | `Garden.tsx` | `03-patent-cliff` (NADAC). The weeds are 5 × generic 20 mg |
 | The fall | `Fall.tsx` | `03-patent-cliff` weekly. One CSS pixel is one cent |
 | The pile | `Pile.tsx` | `04-brand-price` |
 | Florida | `Florida.tsx` | `02-miami` |

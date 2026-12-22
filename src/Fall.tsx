@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { calm } from "./motion";
 import { Bloom, Tulip } from "./Tulip";
 import { money, weekAt } from "./prices";
 
@@ -9,15 +10,22 @@ const BOTTOM = weekAt("2018-10-17");
 const px = (price: number) => (TOP - price) * 100;
 const place = (price: number) => ({ "--y": `${px(price)}px` }) as CSSProperties;
 
-const NOTES: { price: number; text: string; date?: string }[] = [
-  { price: TOP, date: "September 12, 2018", text: "The government’s weekly price report says generic Viagra costs pharmacies $26.02 a pill." },
-  { price: 21.5, text: "You’re falling to the next report. It came out seven days later." },
-  { price: 17, text: "Still the same week." },
-  { price: 13, text: "You’re now passing a decent sandwich." },
-  { price: 9, text: "A bad sandwich." },
-  { price: LEDGE, date: "September 19", text: "$4.38. It rests here for four weeks." },
-  { price: 2.4, text: "Then it falls off that, too." },
+// The survey is weekly, so every price between two dated notes is one jump.
+const NOTES: { price: number; text: string; date?: string; big?: string }[] = [
+  { price: TOP, date: "September 12, 2018", text: "Generic Viagra costs pharmacies $26.02. It’s been about $26 for five months." },
+  { price: 21, text: "The next price report is one week away. This is that week." },
+  { price: 16.02, big: "−$10", text: "Same week." },
+  { price: 12, text: "You’re now passing a decent sandwich. Same week." },
+  { price: 8, text: "A bad sandwich. Still the same week." },
+  { price: LEDGE, date: "September 19, 2018", text: "$4.38. That took seven days." },
+  { price: 2.5, text: "It holds for three more reports. Then it drops again." },
 ];
+function when(price: number) {
+  if (price > TOP - 0.3) return "Sept. 12";
+  if (price > LEDGE + 0.3) return "Sept. 12 to 19";
+  if (price > LEDGE - 0.6) return "Sept. 19";
+  return price > BOTTOM + 0.005 ? "Oct. 10 to 17" : "Oct. 17";
+}
 
 export function Fall() {
   const line = useRef<HTMLDivElement>(null);
@@ -37,15 +45,19 @@ export function Fall() {
     };
   }, []);
   const landed = price <= BOTTOM + 0.005;
+  useEffect(() => {
+    // Phones that can buzz get to feel it. Browsers may ignore this.
+    if (landed && !calm()) navigator.vibrate?.(60);
+  }, [landed]);
 
   return (
     <section className="fall" aria-label="The price of generic Viagra falls">
       <div className="prose">
-        <h2>Then the head start ran out.</h2>
+        <h2>Everyone gets in. The price collapses.</h2>
         <p>
-          In June 2018 the other drugmakers were let in. All summer, nothing
-          happened. Then this did, drawn to scale. One pixel is one cent. Mind
-          the gap.
+          It held through the summer. Then, in five weeks, it was gone. You’re
+          about to fall with it, drawn to scale: every pixel you scroll is one
+          cent off the price of a pill.
         </p>
       </div>
       <div className="shaft" style={{ "--drop": `${px(0)}px`, "--land": `${px(BOTTOM)}px` } as CSSProperties}>
@@ -57,38 +69,53 @@ export function Fall() {
         ))}
         {NOTES.map((n) => (
           <p key={n.price} className={`note ${n.date ? "dated" : ""}`} style={place(n.price)}>
-            {n.date && <b>{n.date}</b>}
+            {(n.date ?? n.big) && <b className={n.big ? "big" : ""}>{n.date ?? n.big}</b>}
             {n.text}
           </p>
         ))}
         <div className="track">
           <div className="faller" ref={line}>
-            <svg viewBox="-70 -115 140 130" aria-hidden="true" style={{ rotate: `${landed ? 96 : 150 + Math.sin(price * 1.7) * 26}deg` }}>
+            <svg className={landed ? "squash" : ""} viewBox="-70 -115 140 130" aria-hidden="true" style={{ rotate: `${landed ? 96 : 150 + Math.sin(price * 1.7) * 26}deg` }}>
               <Bloom color="white" />
             </svg>
-            <output aria-hidden="true">{money(price)}</output>
+            <output aria-hidden="true">
+              {money(price)}
+              <span>{when(price)}</span>
+            </output>
           </div>
         </div>
       </div>
-      <div className="ground">
+      <div className={`ground ${landed ? "thump" : ""}`}>
+        <div className="impact" aria-hidden="true">
+          <b>thump</b>
+          {[-150, -100, -56, 56, 100, 150].map((x, i) => (
+            <i key={x} style={{ "--x": `${x}px`, "--h": `${-30 - ((i * 23) % 50)}px` } as CSSProperties} />
+          ))}
+        </div>
         <div className="prose">
           <h2>{Math.round(BOTTOM * 100)} cents.</h2>
           <p>
-            By October 17 the price was down{" "}
-            <strong>{(100 * (1 - BOTTOM / TOP)).toFixed(1)}% in five weeks.</strong>{" "}
-            It kept sliding, and by the end of 2025 a pill was 14¢.
+            From $26.02 to 65¢ in five weeks. That’s{" "}
+            <strong>{(100 * (1 - BOTTOM / TOP)).toFixed(1)}% off.</strong> It
+            kept sliding after that, and by the end of 2025 a pill cost 14¢.
+          </p>
+          <h3>Why so far, so fast?</h3>
+          <p>
+            Generics are all the same drug, so there’s only one way to win a
+            pharmacy’s business: be cheaper than the last company. Then someone
+            does it to you.
           </p>
           <p>
-            That’s the other half of the deal, and it needs a crowd. The FDA
-            looked at what happens to prices as more companies make the same
-            drug. Say it starts at $100.
+            It isn’t just Viagra. The FDA checked a big batch of drugs to see
+            what each new company did to the price. If the brand-name pill
+            started at $100, this is what the generic would cost.
           </p>
         </div>
         <Crowd />
         <div className="prose">
           <p>
             One competitor helps a little. Two is how you get $26 Viagra. Six is
-            how you get pocket change.
+            how you get pocket change, and an erection.
           </p>
         </div>
       </div>
@@ -97,8 +124,8 @@ export function Fall() {
 }
 
 export const CROWD = [
-  { label: "Just the brand", price: 100, bloom: 1, color: "blue" },
-  { label: "1 generic", price: 69, bloom: 1, color: "white" },
+  { label: "No generics, just the brand", price: 100, bloom: 1, color: "blue" },
+  { label: "1", price: 69, bloom: 1, color: "white" },
   { label: "2", price: 56, bloom: 1, color: "white" },
   { label: "4", price: 27, bloom: 1.5, color: "white" },
   { label: "6 or more", price: 5, bloom: 2.8, color: "white" },
@@ -107,7 +134,7 @@ export const CROWD = [
 function Crowd() {
   return (
     <figure className="crowd">
-      <figcaption>Flower height is what a pharmacy pays</figcaption>
+      <figcaption>What a pharmacy pays for a $100 drug once generics show up</figcaption>
       <div>
         {CROWD.map((c) => (
           <div key={c.label}>
@@ -120,6 +147,7 @@ function Crowd() {
           </div>
         ))}
       </div>
+      <p className="axis">Number of companies making the generic</p>
       <small>
         Median generic price against the brand’s price before competition.{" "}
         <a href="#s-competition">FDA, 2019</a>

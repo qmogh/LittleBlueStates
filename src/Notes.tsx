@@ -97,7 +97,7 @@ export function Notes() {
             weeks earlier.
           </p>
           <p>
-            The weed is generic sildenafil in 20 mg tablets, times five. Those
+            The weeds are generic sildenafil in 20 mg tablets, times five. Those
             tablets are approved for pulmonary arterial hypertension, and the
             FDA doesn’t treat them as a substitute for Viagra. This is
             arithmetic, not dosing advice. Ask a doctor.{" "}
@@ -178,7 +178,8 @@ export function Notes() {
             phase 2 and 57.8% past phase 3, and 90.6% of applications were
             approved. We multiplied those through 100 drugs and rounded. The
             order is shuffled each time you load the page. Programs stop for
-            business reasons too, so not every dud was a bad drug.
+            business reasons too, so not every dud was a bad drug. The reasons
+            that pop up are common ones, handed out at random.
           </p>
           <p id="s-cost">
             The $985 million figure is the median from{" "}
@@ -191,7 +192,7 @@ export function Notes() {
             Cost Plus Drugs’ list price on October 16, 2026.
           </p>
         </section>
-        <section>
+        <section id="s-patents">
           <h3>Sales and patents</h3>
           <p>
             Pfizer reported worldwide Viagra sales in{" "}
@@ -209,8 +210,14 @@ export function Notes() {
             <a href="https://www.sec.gov/Archives/edgar/data/78003/000007800317000014/pfe-12312016x10kshell.htm">
               both patents
             </a>{" "}
-            in its annual report. The April 2020 end date included six extra
-            months of protection for research in children.
+            in its annual report: one on the compound, which ended in 2012, and
+            one on using it for erectile dysfunction, which was{" "}
+            <a href="https://patents.google.com/patent/US6469012B1/en">
+              granted in 2002
+            </a>
+            . The April 2020 end date included six extra months of protection for
+            research in children. The erection patent was still in force when the
+            generic’s price collapsed in 2018. What ended was Teva’s head start.
           </p>
           <p>
             In November 2012, Mylan{" "}
@@ -327,7 +334,9 @@ export function Notes() {
           <p>
             Each of the 100 pills stands for 1% of brand-name Viagra claims in
             Medicare Part D in 2015, with leftovers going to the states with the
-            largest remainders. CMS hides very small counts.
+            largest remainders. Claims are counted by where the prescriber
+            works. The small island southeast of Florida is Puerto Rico. CMS
+            hides very small counts.
           </p>
         </section>
         <section id="s-sema">

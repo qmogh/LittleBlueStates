@@ -1,6 +1,7 @@
 import { Accident, Cover } from "./Cover";
 import { Duds } from "./Duds";
-import { Deal } from "./Garden";
+import { Press } from "./Press";
+import { Deal, Gate } from "./Garden";
 import { Fall } from "./Fall";
 import { Pile } from "./Pile";
 import { Florida } from "./Florida";
@@ -15,7 +16,9 @@ export default function App() {
         <Cover />
         <Accident />
         <Duds />
+        <Press />
         <Deal />
+        <Gate />
         <Fall />
         <Pile />
         <Florida />

@@ -5,11 +5,14 @@ import { calm, useSeen, useSpring } from "./motion";
 export function Cover() {
   const [dosed, setDosed] = useState(false);
   const [up, setUp] = useState(false);
+  const [settled, setSettled] = useState(false);
   const droop = useSpring(up ? 0 : 1, 34, 4.2);
 
   function dose() {
     setDosed(true);
     setTimeout(() => setUp(true), calm() ? 0 : 900);
+    // Let the flower finish its moment before explaining it.
+    setTimeout(() => setSettled(true), calm() ? 0 : 3000);
   }
 
   return (
@@ -42,16 +45,19 @@ export function Cover() {
           least serious medicine we could find.
         </p>
         <p className="by">By Amogh Chaubey</p>
-        {dosed ? (
-          <p className="dosed" role="status">
+        <div role="status">
+          {settled && (
+          <p className="dosed">
             This is real. In 1999, scientists reported that 1 mg of Viagra in
             the vase kept cut flowers from wilting for{" "}
             <a href="#s-flowers">about a week.</a> You just used 100 mg. Keep
             scrolling, it’ll be fine.
           </p>
-        ) : (
-          <button className="big-button" onClick={dose}>
-            <PillIcon /> Give the flower a Viagra
+          )}
+        </div>
+        {!settled && (
+          <button className="big-button" onClick={dose} disabled={dosed}>
+            <PillIcon /> {dosed ? "Give it a second" : "Give the flower a Viagra"}
           </button>
         )}
       </div>
@@ -127,9 +133,10 @@ export function Accident() {
     <section className="prose accident">
       <h2>Nobody was trying to invent this.</h2>
       <p>
-        In 1983, a British professor named Giles Brindley gave an evening
-        lecture in Las Vegas on treating impotence with an injection. He’d
-        tried it on himself beforehand. Worried his slides weren’t making the
+        One could suppose the precursor to Viagra was invented by a British
+        professor named Giles Brindley, who in 1983 gave an evening lecture in
+        Las Vegas on treating impotence with an injection. He’d tried it on
+        himself beforehand. Worried his slides weren’t making the
         point, he dropped his trousers, then waddled toward the front row so
         people could check. There was screaming.{" "}
         <a href="#s-brindley">That was the state of the art.</a>
@@ -152,9 +159,12 @@ export function Accident() {
         than <strong>$2 billion a year.</strong>
       </p>
       <p>
-        It makes a good story because it’s so unusual. Most failed drugs just
-        fail.
+        That isn’t how it usually goes. Viagra flunked one job and turned out
+        to be spectacular at another. When most drugs flunk, there’s no second
+        job. The years and the money are just gone, and nobody ever hears the
+        name.
       </p>
+      <p>How often does that happen? Have a go.</p>
     </section>
   );
 }

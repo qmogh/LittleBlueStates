@@ -146,10 +146,11 @@ export function Pile() {
         <div className="one">
           <PillIcon />
           <p>
-            In {latest.year}, one of these cost a pharmacy as much as{" "}
-            <strong>{count || COUNT}</strong> of these.
+            In {latest.year}, one Viagra cost a pharmacy as much as{" "}
+            <strong>{count || COUNT}</strong> generics.
           </p>
         </div>
+        <p className="jar">Generic Viagra. Same drug, same 100 mg.</p>
         <canvas ref={canvas} role="img" aria-label={`A pile of ${COUNT} white generic tablets`} />
         <small>
           They’re all there. Poke them. <a href="#s-pile">How we counted</a>

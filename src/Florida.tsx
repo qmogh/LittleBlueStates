@@ -29,7 +29,7 @@ const pills = states
   .sort((a, b) => a.n - b.n)
   .flatMap(({ code, n }) => {
     const shape = topologyStates.features.find((f) => String(f.id).padStart(2, "0") === codes.get(code));
-    // The projection has no Puerto Rico, so its pill lands in the sea where the island would be.
+    // The projection has no Puerto Rico, so its pill goes on the stand-in island drawn below.
     let [cx, cy] = shape ? path.centroid(shape) : [NaN, NaN];
     if (Number.isNaN(cx)) [cx, cy] = [905, 585];
     if (code === "FL") cx += 14;
@@ -60,6 +60,8 @@ export function Florida() {
           {topologyStates.features.map((f) => (
             <path key={String(f.id)} d={path(f) ?? undefined} className={String(f.id) === "12" ? "fl" : ""} />
           ))}
+          {/* AlbersUsa leaves Puerto Rico out, so it gets a stand-in island. */}
+          <rect x="884" y="577" width="42" height="17" rx="7" className="island" />
           {pills.map((p, i) => (
             <g key={i} transform={`translate(${p.x} ${p.y}) scale(.33)`}>
               <g className="drop" style={{ animationDelay: `${i * 26}ms` }}>
@@ -73,8 +75,7 @@ export function Florida() {
           <p>of every 100 came from Florida, home to {pct(share.fl_share_of_partd_enrollees, 1)} of the people in Medicare drug plans. It’s under there somewhere.</p>
         </div>
         <small>
-          Counted by where the prescriber works. The lone pill at sea is Puerto
-          Rico. <a href="#s-florida">Source</a>
+          <a href="#s-florida">Source</a>
         </small>
       </figure>
       <div className="prose">

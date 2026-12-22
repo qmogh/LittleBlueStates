@@ -46,15 +46,19 @@ export function Counter() {
       {shown && (
         <div className="prose reveal">
           <p>
-            <strong>{money(chains.generic)}</strong> for one pill. We’d love to
-            tell you the pharmacy pocketed the other $41.70, but we can’t. The two
-            averages come from different sets of stores, and most people have
-            insurance or a coupon.
+            <strong>{money(chains.generic)}</strong>, for a pill that cost
+            about 50¢. Why leave it that high?
           </p>
           <p>
-            Here’s one reason a tag stays silly. Some insurers refuse to pay a
-            pharmacy more than its cash price. Lower the tag for the few people
-            paying cash, and you can get paid less for everyone else.
+            Because the tag isn’t really for you. It’s for insurance companies.
+            Some of their contracts say they’ll pay the price they negotiated or
+            the price on the tag, whichever is lower. If a pharmacy cuts its tag
+            to $5, those insurers get to pay $5 too.
+          </p>
+          <p>
+            So the tag stays high, just in case. If you have insurance that
+            covers the pill, or a coupon, you skip it. If you have neither, it’s
+            your price.
           </p>
           <figure className="tags">
             <figcaption>One generic pill, four prices</figcaption>
