@@ -188,8 +188,23 @@ export function Notes() {
             </a>
             , in 2018 dollars. It includes failed trials and the cost of tying up
             money for years. The mean was $1.3 billion. The same paper puts a
-            widely cited rival estimate at $2.8 billion. The per-pill price is
-            Cost Plus Drugs’ list price on October 16, 2026.
+            widely cited rival estimate at $2.8 billion. 
+          </p>
+          <p>
+            The 2¢ is our own estimate of what a tablet costs to make, not a
+            published figure. It follows the method in{" "}
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5859811/">
+              Hill and colleagues (BMJ Global Health, 2018)
+            </a>
+            : the active ingredient, inactive filler at $2.63 a kilogram, and 1¢
+            to press and pack each tablet. A 100 mg pill holds about 140 mg of
+            sildenafil citrate, which{" "}
+            <a href="https://pharmaoffer.com/api-excipient-supplier/transactions/sildenafil-citrate">
+              a trade tracker
+            </a>{" "}
+            put at $68.70 a kilogram on average in the year to May 2026. It
+            leaves out shipping, profit and the cost of getting a generic
+            approved.
           </p>
         </section>
         <section id="s-patents">

@@ -45,6 +45,7 @@ export function Duds() {
   const [open, setOpen] = useState<number[]>([]);
   const [clock, setClock] = useState<number | null>(null);
   const [cols, setCols] = useState(20);
+  const [passed, setPassed] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   const verdict = useRef<HTMLDivElement>(null);
   const byHand = open.length === COUNT;
@@ -68,6 +69,16 @@ export function Duds() {
     return () => cancelAnimationFrame(frame);
   }, [sweeping]);
 
+  // Don't spoil the odds. They show once the drugs are tested, or once the
+  // reader has scrolled the whole grid off the top of the screen.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && entry.boundingClientRect.bottom < 0) setPassed(true);
+    });
+    observer.observe(grid.current!);
+    return () => observer.disconnect();
+  }, []);
+
   const swept = (i: number) => {
     if (clock === null || deck[i] === WIN) return false;
     return deck[i] < pass || (deck[i] === pass && x > ((i % cols) + 0.5) / cols);
@@ -80,7 +91,7 @@ export function Duds() {
   return (
     <section className="duds">
       <div className="prose">
-        <h2>Your turn. Find a drug that works.</h2>
+        <h2>Find a drug that works.</h2>
         <p>
           You run a drug company now. Congratulations. These are 100 drugs
           about to be tested in people for the first time. They all looked
@@ -155,7 +166,10 @@ export function Duds() {
           </p>
         )}
       </div>
-      <div className="prose">
+      <div className="prose odds">
+        {!(done || passed) ? (
+          <p>How many do you think make it?</p>
+        ) : (
         <p>
           About <strong>8 in 100</strong> make it, and the trip takes{" "}
           <a href="#s-duds">10.5 years on average.</a> The 8 have to pay for the
@@ -166,6 +180,7 @@ export function Duds() {
           </a>{" "}
           Others say it’s more than twice that.
         </p>
+        )}
       </div>
     </section>
   );

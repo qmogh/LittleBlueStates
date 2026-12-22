@@ -76,7 +76,9 @@ section { padding-block: clamp(90px, 13vh, 150px); }
 .dek { grid-column: 1; align-self: end; max-width: 520px; padding: 6vh 0 4vh; min-height: 260px; position: relative; z-index: 2; }
 .lede { font-size: 23px; line-height: 1.32; font-weight: 500; text-wrap: pretty; }
 .by { margin: 8px 0 18px; font-size: 17px; }
-.dosed { font-size: 18px; line-height: 1.4; }
+.aside { grid-column: 2; grid-row: 1 / 3; align-self: start; justify-self: end; width: min(290px, 40%); margin-top: 7vh; z-index: 2; font-size: 18px; line-height: 1.4; }
+.aside p { animation: excuse-in 0.45s ease-out both; }
+@media (max-width: 1100px) { .aside { grid-column: 1; grid-row: 2; align-self: end; justify-self: start; width: auto; max-width: 520px; margin: 0 0 4vh; } }
 .plop { animation: plop 0.95s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
 @keyframes plop {
   from { transform: translate(-6px, -560px) rotate(-200deg); }
@@ -310,6 +312,7 @@ footer { background: #fff; padding: 90px 0 50px; font-size: 17px; }
   .cover h1 { font-size: min(24vw, 12.5vh); }
   .dek { grid-row: 2; align-self: start; padding: 30px 0 0; min-height: 262px; }
   .lede { font-size: 20px; }
+  .aside { margin: 0; }
   .hero { grid-column: 1; grid-row: 3; height: 35svh; min-height: 250px; }
   .capsules { grid-template-columns: repeat(10, 1fr); }
   .stages { grid-template-columns: 1fr; gap: 8px; }

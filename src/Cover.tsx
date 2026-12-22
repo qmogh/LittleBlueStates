@@ -11,8 +11,8 @@ export function Cover() {
   function dose() {
     setDosed(true);
     setTimeout(() => setUp(true), calm() ? 0 : 900);
-    // Let the flower finish its moment before explaining it.
-    setTimeout(() => setSettled(true), calm() ? 0 : 3000);
+    // Explain it once the flower is up but still swaying.
+    setTimeout(() => setSettled(true), calm() ? 0 : 1750);
   }
 
   return (
@@ -45,20 +45,20 @@ export function Cover() {
           least serious medicine we could find.
         </p>
         <p className="by">By Amogh Chaubey</p>
-        <div role="status">
-          {settled && (
-          <p className="dosed">
+        {!settled && (
+          <button className="big-button" onClick={dose} disabled={dosed}>
+            <PillIcon /> {dosed ? "Give it a second" : "Give the flower a Viagra"}
+          </button>
+        )}
+      </div>
+      <div className="aside" role="status">
+        {settled && (
+          <p>
             This is real. In 1999, scientists reported that 1 mg of Viagra in
             the vase kept cut flowers from wilting for{" "}
             <a href="#s-flowers">about a week.</a> You just used 100 mg. Keep
             scrolling, it’ll be fine.
           </p>
-          )}
-        </div>
-        {!settled && (
-          <button className="big-button" onClick={dose} disabled={dosed}>
-            <PillIcon /> {dosed ? "Give it a second" : "Give the flower a Viagra"}
-          </button>
         )}
       </div>
     </header>
@@ -133,9 +133,9 @@ export function Accident() {
     <section className="prose accident">
       <h2>Nobody was trying to invent this.</h2>
       <p>
-        One could suppose the precursor to Viagra was invented by a British
-        professor named Giles Brindley, who in 1983 gave an evening lecture in
-        Las Vegas on treating impotence with an injection. He’d tried it on
+        Well, other than Giles Brindley, who you could argue made the
+        precursor to Viagra. In 1983, the British professor gave an evening
+        lecture in Las Vegas on treating impotence with an injection. He’d tried it on
         himself beforehand. Worried his slides weren’t making the
         point, he dropped his trousers, then waddled toward the front row so
         people could check. There was screaming.{" "}
@@ -151,7 +151,7 @@ export function Accident() {
         The healthy volunteers taking the most of it reported headaches,
         indigestion, sore muscles, and one more thing.
       </p>
-      <p>Pfizer ran a different kind of trial.</p>
+      <p>After that, Pfizer ran a different kind of trial.</p>
       <Trial />
       <p>
         In March 1998 the Food and Drug Administration approved the failed

@@ -1,11 +1,13 @@
 import { useState } from "react";
-import cash from "./data/story/06-cash.json";
 import { PillIcon } from "./Tulip";
 import { whole } from "./prices";
 
 const FIRST = 985_000_000;
-const NEXT = cash.outputs.costplus.find((r) => r.strength === "100mg")!.price_per_unit;
-const cents = (NEXT * 100).toFixed(1) + "¢";
+// Our estimate of what one 100 mg tablet costs to make, after Hill et al. (2018):
+// 140 mg of sildenafil citrate at about $69/kg, as much again in filler at
+// $2.63/kg, and a cent to press, coat and pack it. Rounded to the cent.
+const NEXT = Math.round(100 * (0.00014 * 68.7 + 0.00014 * 2.63 + 0.01)) / 100;
+const cents = Math.round(NEXT * 100) + "¢";
 const SHOWN = 60;
 
 export function Press() {
@@ -22,15 +24,16 @@ export function Press() {
           <PillIcon />
           <strong>${whole(FIRST)}</strong>
           <p>
-            <b>Pill no. 1.</b> The lab, the trials, the ten years and the 92
-            drugs that didn’t work.
+            <b>Pill no. 1.</b> What it costs to develop: the lab, the
+            trials, the ten years and all the drugs that didn’t work.
           </p>
         </div>
         <div className="second">
           <PillIcon />
-          <strong>{cents}</strong>
+          <strong>~{cents}</strong>
           <p>
-            <b>Pill no. 2.</b> Some powder and a machine.
+            <b>Pill no. 2.</b> What it costs to make: some powder and a
+            machine.
           </p>
         </div>
       </div>
@@ -54,15 +57,15 @@ export function Press() {
           ) : (
             <>
               You’ve made <b>{whole(made)}</b> pills. All the ones after the
-              first added{" "}
-              <b>{extra < 1 ? `${(extra * 100).toFixed(1)}¢` : `$${extra.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</b>{" "}
+              first added about{" "}
+              <b>{extra < 1 ? `${Math.round(extra * 100)}¢` : `$${extra.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</b>{" "}
               to the bill.
             </>
           )}
         </p>
         <small>
-          {cents} is what an online pharmacy charges for one 100 mg generic
-          today, before fees. <a href="#s-cost">Where these numbers come from</a>
+          {cents} is our estimate for the ingredients plus pressing and
+          packing one tablet. <a href="#s-cost">How we got it</a>
         </small>
       </div>
       <div className="prose">
@@ -70,7 +73,7 @@ export function Press() {
           That’s the strange thing about medicine. Nearly all of the cost is in
           figuring out <em>which</em> pill to make. Once you’ve done that, a
           rival can skip the billion-dollar part, start at pill no. 2, and sell
-          it for a nickel.
+          it for pennies.
         </p>
         <p className="pull">So who’d ever pay for pill no. 1?</p>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bloom, Tulip } from "./Tulip";
+import { calm } from "./motion";
 import { at, history, money } from "./prices";
 
 const points = history.filter((p) => p.date < "2018-09");
@@ -19,7 +20,7 @@ export function growth(step: number) {
   const grow = clamp((step - 0.45) / 1.1);
   const more = clamp((step - 3) / 0.45);
   return {
-    until: Math.round(grow * DEC17 + more * (LAST - DEC17)),
+    until: grow * DEC17 + more * (LAST - DEC17),
     weed: clamp((step - 2) / 0.4),
   };
 }
@@ -30,23 +31,35 @@ function PriceGarden({ step }: { step: number }) {
   const W = narrow ? 420 : 720;
   const H = narrow ? 350 : 580;
   const pad = { l: 44, r: narrow ? 26 : 46, t: 84, b: 40 };
-  const { until, weed } = growth(step);
+  const { until: tipAt, weed } = growth(step);
+  const until = Math.floor(tipAt);
   const i = Math.min(hover ?? until, until);
   const now = points[i];
   const tip = points[until];
-  const weeds = Math.round(weed * until);
+  const weedAt = weed * tipAt;
+  const weeds = Math.floor(weedAt);
 
   const x = (n: number) => pad.l + (n / LAST) * (W - pad.l - pad.r);
   const y = (v: number) => H - pad.b - (v / 70) * (H - pad.t - pad.b);
-  const line = (key: "brand" | "generic" | "five20", to: number) =>
-    points
-      .slice(0, to + 1)
-      .map((p, n) => (p[key] == null ? "" : `${x(n)},${y(p[key])}`))
-      .filter(Boolean)
-      .join(" ");
+  type Key = "brand" | "generic" | "five20";
+  // Price at a fractional month, so tips glide instead of hopping month to month.
+  const glide = (key: Key, to: number) => {
+    const a = points[Math.floor(to)][key];
+    const b = points[Math.min(LAST, Math.ceil(to))][key];
+    return a == null || b == null ? a : a + (b - a) * (to % 1);
+  };
+  const line = (key: Key, to: number) => {
+    const whole = points
+      .slice(0, Math.floor(to) + 1)
+      .map((p, n) => (p[key] == null ? "" : `${x(n)},${y(p[key])}`));
+    const tip = glide(key, to);
+    if (tip != null) whole.push(`${x(to)},${y(tip)}`);
+    return whole.filter(Boolean).join(" ");
+  };
+  const brandTip = y(glide("brand", tipAt)!);
   const k = narrow ? 0.42 : 0.62;
   // Early on there’s no room to the left of the tulip, so its label goes right.
-  const early = x(until) < (narrow ? 170 : 220);
+  const early = x(tipAt) < (narrow ? 170 : 220);
 
   return (
     <figure className="garden">
@@ -81,9 +94,9 @@ function PriceGarden({ step }: { step: number }) {
           ) : null,
         )}
         <rect x="0" y={H - pad.b} width={W} height="6" className="soil" />
-        {weeds > 0 && (
+        {weedAt > 0 && (
           <g>
-            <polyline points={line("five20", weeds)} className="vine" />
+            <polyline points={line("five20", weedAt)} className="vine" />
             {points.slice(0, weeds + 1).map((p, j) =>
               j % 6 === 2 ? (
                 <g key={p.date} transform={`translate(${x(j)} ${y(p.five20!) - 5})`}>
@@ -104,12 +117,12 @@ function PriceGarden({ step }: { step: number }) {
             </text>
           </g>
         )}
-        <polyline points={line("brand", until)} className="stalk-edge" />
-        <polyline points={line("brand", until)} className="stalk" />
-        <g transform={`translate(${x(until)} ${y(tip.brand!)}) rotate(24) scale(${k})`}>
+        <polyline points={line("brand", tipAt)} className="stalk-edge" />
+        <polyline points={line("brand", tipAt)} className="stalk" />
+        <g transform={`translate(${x(tipAt)} ${brandTip}) rotate(24) scale(${k})`}>
           <Bloom color="blue" />
         </g>
-        <text className="name" x={x(until) + (early ? (narrow ? 34 : 50) : -26)} y={y(tip.brand!) - (early ? 16 : narrow ? 36 : 50)} textAnchor={early ? "start" : "end"}>
+        <text className="name" x={x(tipAt) + (early ? (narrow ? 34 : 50) : -26)} y={brandTip - (early ? 16 : narrow ? 36 : 50)} textAnchor={early ? "start" : "end"}>
           Viagra
           <tspan className="cost" dx="8">
             {money(now.brand!)}
@@ -117,12 +130,12 @@ function PriceGarden({ step }: { step: number }) {
         </text>
         {tip.generic && (
           <g>
-            <polyline points={line("generic", until)} className="stalk-edge" />
-            <polyline points={line("generic", until)} className="stalk" />
-            <g transform={`translate(${x(until)} ${y(tip.generic)}) rotate(24) scale(${k})`}>
+            <polyline points={line("generic", tipAt)} className="stalk-edge" />
+            <polyline points={line("generic", tipAt)} className="stalk" />
+            <g transform={`translate(${x(tipAt)} ${y(glide("generic", tipAt)!)}) rotate(24) scale(${k})`}>
               <Bloom color="white" />
             </g>
-            <text className="name" x={x(until) - (narrow ? 38 : 60)} y={y(tip.generic) - 6} textAnchor="end">
+            <text className="name" x={x(tipAt) - (narrow ? 38 : 60)} y={y(glide("generic", tipAt)!) - 6} textAnchor="end">
               Generic Viagra
               <tspan className="cost" dx="8">
                 {money(now.generic ?? tip.generic)}
@@ -204,23 +217,35 @@ function Patents() {
 export function Deal() {
   const wrap = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
+  const shown = useRef(0);
   useEffect(() => {
     const cards = [...wrap.current!.querySelectorAll("article")];
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
+    const target = () => {
       const line = innerHeight * (innerWidth <= 850 ? 0.85 : 0.62);
       let n = 0;
       cards.forEach((card, i) => {
         if (card.getBoundingClientRect().top <= line) n = i;
       });
       const box = cards[n].getBoundingClientRect();
-      setStep(n + clamp((line - box.top) / box.height));
+      return n + clamp((line - box.top) / box.height);
+    };
+    // Wheels scroll in jumps. Ease toward the target so the plants don't.
+    let frame = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      const gap = target() - shown.current;
+      const near = Math.abs(gap) < 0.0005 || calm();
+      shown.current += near ? gap : gap * (1 - Math.exp(-Math.min(now - last, 50) / 160));
+      last = now;
+      setStep(shown.current);
+      frame = near ? 0 : requestAnimationFrame(tick);
     };
     const update = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
     };
-    measure();
+    update();
     addEventListener("scroll", update, { passive: true });
     addEventListener("resize", update);
     return () => {
