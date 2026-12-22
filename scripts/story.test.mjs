@@ -7,7 +7,6 @@ const read = (file) =>
 const story = (name) => read("src/data/story/" + name + ".json").outputs;
 const { nadac_monthly, cliff_weeks } = story("03-patent-cliff");
 const { brand_vs_generic, pfizer_vs_partd } = story("04-brand-price");
-const { supplemental_share } = story("05-who-pays");
 const tag = read("data/manual/chain-prices.json");
 
 test("monthly lines have exactly one observation per plotted month", () => {
@@ -56,7 +55,7 @@ test("the five-week comparison uses publication weeks and unrounded inputs", () 
   assert.equal(((1 - end / start) * 100).toFixed(1), "97.5");
 });
 
-test("the headline and receipt compare 2019 costs with the same strength at chains", () => {
+test("the price tag guess compares 2019 costs with the same strength at chains", () => {
   const invoice = brand_vs_generic.find((row) => row.year === 2019);
   assert.equal(tag.year, 2019);
   assert.match(tag.description, /100 mg/);
@@ -69,32 +68,54 @@ test("the headline and receipt compare 2019 costs with the same strength at chai
   assert.equal(Math.round(100 * (1 - tag.generic / tag.brand)), 51);
 });
 
-test("the visual count fits the grid and the latest complete year sets its scale", () => {
-  const years = brand_vs_generic.filter(
-    (p) => p.year >= 2018 && p.year <= 2025,
-  );
-  assert.equal(years.length, 8);
-  assert.equal(years.at(-1).brand_multiple, 557);
-  assert.ok(
-    years.every(
-      (p) =>
-        p.brand_multiple > 0 && p.brand_multiple <= years.at(-1).brand_multiple,
-    ),
-  );
-  assert.ok(
-    pfizer_vs_partd.find((p) => p.year === 2012).viagra_worldwide_musd > 2000,
-  );
+test("the pile uses the latest complete year and the text's sales figures", () => {
+  const latest = brand_vs_generic.find((p) => p.year === 2025);
+  assert.equal(latest.brand_multiple, 557);
+  const us = (year) => pfizer_vs_partd.find((p) => p.year === year);
+  assert.ok(us(2012).viagra_worldwide_musd > 2000);
+  assert.equal(us(2017).viagra_us_musd, 789);
+  assert.equal(us(2019).viagra_us_musd, 75);
 });
 
-test("the plan comparison uses plan counts and the stated quantity limit", () => {
-  const plans = supplemental_share.filter((p) => p.plan_year <= 2025);
-  assert.equal(plans[0].plan_year, 2019);
-  assert.equal(plans.at(-1).plan_year, 2025);
-  assert.equal(plans.at(-1).typical_tablets_per_30_days, 6);
-  assert.equal(Math.round(100 * plans.at(-1).covering_share), 40);
-  for (const p of plans) {
-    assert.ok(
-      Math.abs(p.covering_plans / p.plans - p.covering_share) < 0.00005,
-    );
-  }
+test("five generic 20 mg tablets cost about $1.32 while one Viagra cost $59.09", () => {
+  const cost = (brand, mg) =>
+    nadac_monthly.find(
+      (p) => p.month === "2017-12-01" && p.brand === brand && p.mg === mg,
+    ).per_tablet;
+  assert.ok(Math.abs(5 * cost("Generic", 20) - 1.315) < 0.001);
+  assert.equal(cost("Viagra", 100).toFixed(2), "59.09");
+  // The garden draws the weed for every month it draws Viagra.
+  const months = (brand, mg) =>
+    nadac_monthly
+      .filter((p) => p.brand === brand && p.mg === mg && p.month >= "2014" && p.month < "2018-09")
+      .map((p) => p.month);
+  assert.deepEqual(months("Generic", 20), months("Viagra", 100));
+});
+
+test("the 100 drugs match the published phase success rates", () => {
+  const rates = [0.52, 0.289, 0.578, 0.906];
+  let left = 100;
+  const lost = rates.map((rate) => {
+    const failed = left * (1 - rate);
+    left *= rate;
+    return Math.round(failed);
+  });
+  const source = readFileSync(new URL("../src/Duds.tsx", import.meta.url), "utf8");
+  const drawn = [...source.matchAll(/\{ n: (\d+)/g)].map((m) => Number(m[1]));
+  assert.deepEqual(drawn, [...lost, Math.round(left)]);
+  assert.equal(drawn.reduce((a, b) => a + b), 100);
+});
+
+test("Florida gets 93 of the 100 pills, and the plan shares match the text", () => {
+  const { florida_share, state_rates, plan_coverage } = story("02-miami");
+  const fl = florida_share.find((r) => r.year === 2015);
+  assert.equal(Math.round(100 * fl.fl_share_of_viagra), 93);
+  const total = state_rates
+    .filter((r) => r.year === 2015)
+    .reduce((sum, r) => sum + (r.viagra_claims ?? 0), 0);
+  assert.equal(total, fl.us_viagra_claims);
+  const share = (area) =>
+    plan_coverage.find((r) => r.plan_year === 2019 && r.area === area).covering_share;
+  assert.equal(Math.round(100 * share("Miami-Dade")), 74);
+  assert.equal((100 * share("Rest of US")).toFixed(1), "6.5");
 });

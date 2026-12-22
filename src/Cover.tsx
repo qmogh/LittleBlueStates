@@ -1,156 +1,160 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BluePill, PillIcon, Tulip, Vase } from "./Tulip";
+import { calm, useSeen, useSpring } from "./motion";
 
-function Masthead() {
-  const [share, setShare] = useState("Share");
-  const [manual, setManual] = useState(false);
-  const url = window.location.href.split("#")[0];
+export function Cover() {
+  const [dosed, setDosed] = useState(false);
+  const [up, setUp] = useState(false);
+  const droop = useSpring(up ? 0 : 1, 34, 4.2);
 
-  useEffect(() => {
-    if (share === "Share") return;
-    const timer = setTimeout(() => setShare("Share"), 2400);
-    return () => clearTimeout(timer);
-  }, [share]);
-
-  async function shareStory() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: document.title, url });
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setShare("Copied!");
-    } catch {
-      setManual(true);
-    }
+  function dose() {
+    setDosed(true);
+    setTimeout(() => setUp(true), calm() ? 0 : 900);
   }
 
   return (
-    <header className="masthead">
-      <a className="wordmark" href="#top">
-        <svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
-          <path
-            d="M2 15Q-1 12 3 9L13 2Q17-1 21 2L31 9Q35 12 31 15L21 22Q17 25 13 22Z"
-            fill="currentColor"
-          />
-          <path
-            d="M1 17 13 25Q17 28 21 25L33 17Q33 20 30 22L21 28Q17 30 13 28L4 22Q1 20 1 17"
-            fill="currentColor"
-          />
-          <path d="m10 17 14-10" stroke="var(--paper)" strokeWidth="2.3" />
-        </svg>
-        Little Blue States
-      </a>
-      <nav aria-label="Story">
-        <a className="source-link" href="#sources">
-          Sources
-        </a>
-        <button type="button" onClick={shareStory} aria-live="polite">
-          {share}
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M10 13V2m-4 4 4-4 4 4M3 10v7h14v-7" />
-          </svg>
-        </button>
-        {manual && (
-          <input
-            aria-label="Copy story link"
-            readOnly
-            value={url}
-            autoFocus
-            onFocus={(e) => e.target.select()}
-            onBlur={() => setManual(false)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setManual(false);
-            }}
-          />
+    <header className="cover" id="top">
+      <h1 aria-label="What Goes Up">
+        <span>What</span>
+        <span>Goes</span>
+        <span
+          className="up"
+          style={{ transform: `translateY(${droop * 0.03}em) rotate(${droop * 15}deg)` }}
+        >
+          Up
+        </span>
+      </h1>
+      <svg className="hero" viewBox="-190 -500 480 515" role="img" aria-label={up ? "A tulip standing tall in a vase of blue water" : "A wilted tulip hanging over the side of a vase"}>
+        <Vase water={dosed ? "#8fb0ff" : "#e9f3ff"}>
+          <Tulip length={360} droop={droop} color="red" bloom={1.12} leafAt={138} />
+        </Vase>
+        {dosed && (
+          <g className="plop">
+            <g transform="scale(.62)">
+              <BluePill />
+            </g>
+          </g>
         )}
-      </nav>
+      </svg>
+      <div className="dek">
+        <p className="lede">
+          A serious story about why medicine costs what it does, starring the
+          least serious medicine we could find.
+        </p>
+        <p className="by">By Amogh Chaubey</p>
+        {dosed ? (
+          <p className="dosed" role="status">
+            This is real. In 1999, scientists reported that 1 mg of Viagra in
+            the vase kept cut flowers from wilting for{" "}
+            <a href="#s-flowers">about a week.</a> You just used 100 mg. Keep
+            scrolling, it’ll be fine.
+          </p>
+        ) : (
+          <button className="big-button" onClick={dose}>
+            <PillIcon /> Give the flower a Viagra
+          </button>
+        )}
+      </div>
     </header>
   );
 }
 
-// The illustrated tablets can be pulled out of the composition and let go.
-function Tablet({ art, index }: { art: string; index: number }) {
-  const grab = useRef<{ id: number; x: number; y: number } | null>(null);
+// The 1996 trial, replayed at one second per minute.
+const ARMS = [
+  { name: "Placebo", minutes: 1.3 },
+  { name: "Viagra, 50 mg", minutes: 11.2 },
+];
 
-  function move(e: PointerEvent<HTMLDivElement>) {
-    if (grab.current?.id !== e.pointerId) return;
-    const x = e.clientX - grab.current.x;
-    const y = e.clientY - grab.current.y;
-    e.currentTarget.style.transform = `translate(${x}px, ${y}px) rotate(${x * 0.32}deg)`;
-  }
+function Patient({ up, blue }: { up: boolean; blue: boolean }) {
+  const droop = useSpring(up ? 0 : 0.92, 40, 6);
+  return <Tulip length={190} droop={droop} color={blue ? "blue" : "white"} bloom={0.85} />;
+}
+
+function Trial() {
+  const box = useRef<HTMLElement>(null);
+  const seen = useSeen(box, 0.6);
+  const [run, setRun] = useState(0);
+  const [clock, setClock] = useState(0);
+  const end = ARMS[1].minutes;
+  const done = clock >= end;
+
+  useEffect(() => {
+    if (seen) setRun((r) => r || 1);
+  }, [seen]);
+  useEffect(() => {
+    if (!run) return;
+    if (calm()) {
+      setClock(end);
+      return;
+    }
+    const start = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      const t = Math.min((now - start) / 1000, end);
+      setClock(t);
+      if (t < end) frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [run, end]);
 
   return (
-    <div
-      className={`tablet pos-${index}`}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        grab.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-        e.currentTarget.setPointerCapture(e.pointerId);
-        e.currentTarget.classList.add("held");
-      }}
-      onPointerMove={move}
-      onLostPointerCapture={(e) => {
-        grab.current = null;
-        e.currentTarget.style.transform = "";
-        e.currentTarget.classList.remove("held");
-      }}
-    >
-      <img src={`./art/${art}.webp`} draggable={false} alt="" />
-    </div>
+    <figure className="trial" ref={box}>
+      <figcaption>The trial, sped up. One second is one minute.</figcaption>
+      <div className="arms">
+        {ARMS.map((arm, i) => (
+          <div key={arm.name}>
+            <svg viewBox="-110 -285 270 300" aria-hidden="true">
+              <Patient blue={i === 1} up={run > 0 && clock < arm.minutes} />
+              <path d="M-110 6H160" stroke="#1d1238" strokeWidth="4" />
+            </svg>
+            <strong>{Math.min(clock, arm.minutes).toFixed(1)} min</strong>
+            <span>{arm.name}</span>
+          </div>
+        ))}
+      </div>
+      <button className="text-button" disabled={!done} onClick={() => setRun(run + 1)}>
+        {done ? "Run it again, for science" : "Trial in progress"}
+      </button>
+      <small>
+        Average minutes above 80% rigidity, measured by a device while 12 men
+        received “visual sexual stimulation.” <a href="#s-trial">The study</a>
+      </small>
+    </figure>
   );
 }
 
-export function Cover() {
+export function Accident() {
   return (
-    <div className="cover" id="top">
-      <Masthead />
-      <div className="tablets" aria-hidden="true">
-        {["blue", "edge", "turn", "face", "spin", "blue", "edge", "turn"].map(
-          (art, i) => (
-            <Tablet art={art} index={i} key={i} />
-          ),
-        )}
-      </div>
-      <div className="cover-text">
-        <h1>
-          The Price of
-          <br />
-          <em>Getting It Up</em>
-        </h1>
-        <p>
-          How Viagra got a 50¢ generic
-          <br className="small-break" /> with a $42 price tag.
-        </p>
-        <div className="byline">
-          By <strong>Amogh Chaubey</strong>
-        </div>
-      </div>
-      <a href="#start" className="scroll" aria-label="Scroll to the story">
-        <span>Scroll to read</span>
-        <svg viewBox="0 0 24 32" width="24" height="32" aria-hidden="true">
-          <path
-            d="M12 1v28m-9-9 9 9 9-9"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.65"
-          />
-        </svg>
-      </a>
-    </div>
+    <section className="prose accident">
+      <h2>Nobody was trying to invent this.</h2>
+      <p>
+        In 1983, a British professor named Giles Brindley gave an evening
+        lecture in Las Vegas on treating impotence with an injection. He’d
+        tried it on himself beforehand. Worried his slides weren’t making the
+        point, he dropped his trousers, then waddled toward the front row so
+        people could check. There was screaming.{" "}
+        <a href="#s-brindley">That was the state of the art.</a>
+      </p>
+      <p>
+        Pfizer was busy with something more respectable: chest pain. In 1991 it
+        started giving people a heart drug called UK-92,480. As a heart drug,
+        it was meh. It wore off so quickly that patients would have needed it
+        three times a day.
+      </p>
+      <p>
+        The healthy volunteers taking the most of it reported headaches,
+        indigestion, sore muscles, and one more thing.
+      </p>
+      <p>Pfizer ran a different kind of trial.</p>
+      <Trial />
+      <p>
+        In March 1998 the Food and Drug Administration approved the failed
+        heart drug as <strong>Viagra</strong>. By 2012 it was bringing in more
+        than <strong>$2 billion a year.</strong>
+      </p>
+      <p>
+        It makes a good story because it’s so unusual. Most failed drugs just
+        fail.
+      </p>
+    </section>
   );
 }

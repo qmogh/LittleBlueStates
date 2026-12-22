@@ -1,7 +1,7 @@
 .kicker,
 .receipt-label {
   font:
-    500 10px "Plex Mono",
+    500 10px Bricolage,
     monospace;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -25,7 +25,7 @@
 }
 .switch-header h2 {
   font:
-    600 clamp(28px, 3vw, 43px) / 1 "Fraunces",
+    600 clamp(28px, 3vw, 43px) / 1 Caprasimo,
     Georgia,
     serif;
   letter-spacing: -0.05em;
@@ -64,7 +64,7 @@
 }
 .year-control strong {
   font:
-    500 16px "Plex Mono",
+    500 16px Bricolage,
     monospace;
   min-width: 37px;
 }
@@ -103,7 +103,7 @@
   color: #25272a;
   display: flex;
   font:
-    500 11px "Plex Mono",
+    500 11px Bricolage,
     monospace;
   justify-content: space-between;
   letter-spacing: 0.04em;
@@ -113,7 +113,7 @@
 .map-title small {
   color: #77766e;
   font:
-    400 10px "Plex Mono",
+    400 10px Bricolage,
     monospace;
 }
 .map-frame {
@@ -135,7 +135,7 @@
   color: #1c1d24;
   cursor: pointer;
   font:
-    500 15px/1 "Plex Mono",
+    500 15px/1 Bricolage,
     monospace;
   height: 27px;
   padding: 0;
@@ -189,7 +189,7 @@
   background: #171922;
   color: #fff;
   font:
-    12px "Plex Mono",
+    12px Bricolage,
     monospace;
   left: 44%;
   padding: 8px 10px;
@@ -232,13 +232,13 @@
   background: #1e319a;
   color: #fff;
   font:
-    500 10px "Plex Mono",
+    500 10px Bricolage,
     monospace;
   padding: 4px 5px;
 }
 .state-heading h2 {
   font:
-    600 31px/0.95 "Fraunces",
+    600 31px/0.95 Caprasimo,
     Georgia,
     serif;
   letter-spacing: -0.05em;
@@ -284,7 +284,7 @@
 .trend text {
   fill: #85827a;
   font:
-    8px "Plex Mono",
+    8px Bricolage,
     monospace;
 }
 .chart-guide {
@@ -316,7 +316,7 @@
   color: #6d6c65;
   display: block;
   font:
-    400 9px "Plex Mono",
+    400 9px Bricolage,
     monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -324,7 +324,7 @@
 .stat-grid strong {
   display: block;
   font:
-    600 20px/0.98 "Fraunces",
+    600 20px/0.98 Caprasimo,
     Georgia,
     serif;
   letter-spacing: -0.04em;
@@ -357,7 +357,7 @@
 }
 .brand-mix strong {
   font:
-    500 10px "Plex Mono",
+    500 10px Bricolage,
     monospace;
   text-align: right;
 }
@@ -371,7 +371,7 @@
   color: #6d6c65;
   display: flex;
   font:
-    400 9px "Plex Mono",
+    400 9px Bricolage,
     monospace;
   justify-content: space-between;
   letter-spacing: 0.04em;
@@ -421,7 +421,7 @@
 }
 .city-list strong {
   font:
-    500 10px "Plex Mono",
+    500 10px Bricolage,
     monospace;
   text-align: right;
 }

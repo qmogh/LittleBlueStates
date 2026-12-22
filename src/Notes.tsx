@@ -13,17 +13,19 @@ function csv() {
       "date",
       "viagra_usd",
       "generic_usd",
+      "five_20mg_generic_usd",
       "rounded_multiple",
       "covering_plans",
       "total_plans",
     ],
-    ...history.map((p) => ["monthly_median_nadac", p.date, p.brand, p.generic]),
+    ...history.map((p) => ["monthly_median_nadac", p.date, p.brand, p.generic, p.five20]),
     ...weeks.map((p) => ["weekly_median_nadac", p.date, "", p.generic]),
     ...annual.map((p) => [
       "annual_mean_nadac",
       p.year,
       p.viagra_100mg,
       p.generic_100mg,
+      "",
       p.brand_multiple,
     ]),
     ["chain_mean_cash", cash.year, cash.brand, cash.generic],
@@ -35,6 +37,7 @@ function csv() {
         "",
         "",
         "",
+        "",
         p.covering_plans,
         p.plans,
       ]),
@@ -43,7 +46,7 @@ function csv() {
     "data:text/csv;charset=utf-8," +
     encodeURIComponent(
       rows
-        .map((row) => [...row, ...Array(7 - row.length)].join(","))
+        .map((row) => [...row, ...Array(8 - row.length)].join(","))
         .join("\r\n"),
     )
   );
@@ -70,7 +73,7 @@ export function Notes() {
         >
           Download the chart data ↓ <span>CSV</span>
         </a>
-        <section id="data">
+        <section id="s-prices">
           <h3>What pharmacies paid</h3>
           <p>
             The Centers for Medicare &amp; Medicaid Services (CMS){" "}
@@ -94,6 +97,21 @@ export function Notes() {
             weeks earlier.
           </p>
           <p>
+            The weed is generic sildenafil in 20 mg tablets, times five. Those
+            tablets are approved for pulmonary arterial hypertension, and the
+            FDA doesn’t treat them as a substitute for Viagra. This is
+            arithmetic, not dosing advice. Ask a doctor.{" "}
+            <a href="https://www.consumerreports.org/health/prescription-drugs/sildenafil/how-is-it-used.htm">
+              Consumer Reports
+            </a>{" "}
+            describes the off-label practice.
+          </p>
+          <p>
+            In the fall, one CSS pixel is one cent. The weekly reports jump
+            straight from one price to the next, so the prices you pass on the
+            way down were never published.
+          </p>
+          <p id="s-pile">
             For the pill count, we averaged each year’s entries, giving each
             record equal weight regardless of how many tablets sold. We divided
             the Viagra average by the generic average before rounding the
@@ -101,7 +119,36 @@ export function Notes() {
             generic average covers April through December.
           </p>
         </section>
-        <section>
+        <section id="s-flowers">
+          <h3>The flowers</h3>
+          <p>
+            The flower result comes from{" "}
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1126921/">
+              a 1999 news item in the BMJ
+            </a>{" "}
+            about work by Yaacov Leshem in Israel and Ron Wills in Australia. We
+            couldn’t find a full peer-reviewed paper on it, and{" "}
+            <a href="https://www.botany.one/does-viagra-really-help-preserve-flowers/">
+              neither could Botany One
+            </a>
+            . Please don’t spend $80 on a tulip.
+          </p>
+        </section>
+        <section id="s-brindley">
+          <h3>The Brindley lecture</h3>
+          <p>
+            Laurence Klotz was in the room and{" "}
+            <a href="https://doi.org/10.1111/j.1464-410X.2005.05797.x">
+              wrote about it in 2005
+            </a>
+            . Discover has{" "}
+            <a href="https://www.discovermagazine.com/flashback-friday-probably-the-most-horrifying-scientific-lecture-ever-6398">
+              a long excerpt
+            </a>
+            . It’s worth your time. Brindley’s research was real and important.
+          </p>
+        </section>
+        <section id="s-trial">
           <h3>The early trials</h3>
           <p>
             The early trials are described in{" "}
@@ -118,6 +165,30 @@ export function Notes() {
             </a>{" "}
             measured how long each man spent above 80% rigidity at the base of
             the penis during visual stimulation.
+          </p>
+        </section>
+        <section id="s-duds">
+          <h3>The 100 drugs</h3>
+          <p>
+            BIO, QLS Advisors and Informa{" "}
+            <a href="https://www.bio.org/files/0x0/f62156bc85/clinicaldevelopmentsuccessrates2011_2020.pdf">
+              tracked thousands of drug programs from 2011 to 2020
+            </a>
+            . Of those entering each stage, 52.0% got past phase 1, 28.9% past
+            phase 2 and 57.8% past phase 3, and 90.6% of applications were
+            approved. We multiplied those through 100 drugs and rounded. The
+            order is shuffled each time you load the page. Programs stop for
+            business reasons too, so not every dud was a bad drug.
+          </p>
+          <p id="s-cost">
+            The $985 million figure is the median from{" "}
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7054832/">
+              Wouters and colleagues (JAMA, 2020)
+            </a>
+            , in 2018 dollars. It includes failed trials and the cost of tying up
+            money for years. The mean was $1.3 billion. The same paper puts a
+            widely cited rival estimate at $2.8 billion. The per-pill price is
+            Cost Plus Drugs’ list price on October 16, 2026.
           </p>
         </section>
         <section>
@@ -180,7 +251,7 @@ export function Notes() {
             .
           </p>
         </section>
-        <section id="competition">
+        <section id="s-competition">
           <h3>Competition and prices</h3>
           <p>
             The{" "}
@@ -203,7 +274,7 @@ export function Notes() {
             chose Viagra.
           </p>
         </section>
-        <section id="retail">
+        <section id="s-retail">
           <h3>The cash price</h3>
           <p>
             <a href={cash.url}>
@@ -216,9 +287,11 @@ export function Notes() {
             customers actually paid.
           </p>
           <p>
-            We rounded the study’s $42.20 cash price and the $0.4986 average
-            cost from NADAC for the headline. Our six-pill example uses six
-            times that 2019 average cost before rounding to cents.
+            The pharmacy’s own cost is the 2019 NADAC average, $0.4986. The
+            Medicare figure is what drug plans spent per tablet of generic
+            sildenafil in 2024, before rebates, mixing all strengths. The online
+            price is 30 tablets from Cost Plus Drugs, including fees and
+            shipping, divided by 30.
           </p>
           <p>
             The two sources cover different samples of pharmacies and calculate
@@ -229,8 +302,8 @@ export function Notes() {
             explains how a pharmacy’s cash price can limit what an insurer pays.
           </p>
         </section>
-        <section id="medicare">
-          <h3>The Medicare exception</h3>
+        <section id="s-florida">
+          <h3>Medicare and Florida</h3>
           <p>
             <a href="https://www.cms.gov/medicare/prescription-drug-coverage/prescriptiondrugcovcontra/downloads/qaeddrugs_070606.pdf">
               CMS guidance
@@ -252,9 +325,35 @@ export function Notes() {
             identifiers from 2020 on.
           </p>
           <p>
-            For plans that set a limit, we converted each limit to tablets per
-            30 days. We found the most common limit within each plan, then the
-            most common of those limits across plans.
+            Each of the 100 pills stands for 1% of brand-name Viagra claims in
+            Medicare Part D in 2015, with leftovers going to the states with the
+            largest remainders. CMS hides very small counts.
+          </p>
+        </section>
+        <section id="s-sema">
+          <h3>Semaglutide</h3>
+          <p>
+            Health Canada{" "}
+            <a href="https://www.canada.ca/en/health-canada/news/2026/04/canada-becomes-the-first-g7-country-to-approve-a-generic-version-of-semaglutide.html">
+              approved the first generic on April 28, 2026
+            </a>
+            , for type 2 diabetes. Fortune, citing Science, reported{" "}
+            <a href="https://fortune.com/2025/06/17/novo-nordisk-ozempic-wegovy-semaglutide-canada-patent-protection-fee/">
+              the unpaid fee
+            </a>
+            . Novo Nordisk{" "}
+            <a href="https://www.eversheds-sutherland.com/en/united-kingdom/insights/ozempic-patents-and-a-possible-costly-oversight-lessons-from-novo-nordisk">
+              says the lapse was intentional
+            </a>
+            . Separate Canadian protection on its data lasted until 2026.
+          </p>
+          <p>
+            The 2032 date is from{" "}
+            <a href="https://www.sec.gov/Archives/edgar/data/353278/000162828024002635/nvo-20231231.htm">
+              Novo Nordisk’s 2023 annual report
+            </a>
+            . Other analysts put the main patent’s end at December 2031, and
+            later patents could delay generics further.
           </p>
         </section>
         <section>

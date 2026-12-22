@@ -1,6 +1,6 @@
-# The Price of Getting It Up
+# What Goes Up
 
-An interactive story about what happens to the price of a medicine when competitors can make it. The headline compares two 2019 U.S. averages for the same strength of generic sildenafil. The acquisition benchmark was $0.4986 per 100 mg tablet. Chain pharmacies listed a mean cash price of $42.20. The samples differ, and the retail study did not observe actual patient payments.
+An interactive story about why medicine costs what it does, starring Viagra. A failed heart drug becomes a blockbuster, spends 20 years behind patents, and ends up as a 14¢ pill that chain pharmacies once tagged at $42.20. The charts are tulips, because in 1999 scientists reported that Viagra keeps cut flowers standing.
 
 ## Development
 
@@ -18,9 +18,21 @@ The production build reads the checked-in snapshots. The page loads the map only
 
 ## Reporting
 
-The article includes a CSV download and linked methods. `src/prices.ts` extracts the monthly and weekly series. `03-patent-cliff.sql` produces the medians, `04-brand-price.sql` the annual means and full-precision ratios, and `05-who-pays.sql` the plan counts. The monthly and annual series use different summaries. The first generic year begins in April 2018. Annual comparisons stop at December 2025.
+Sources and methods are at the bottom of the page, with a CSV download. `src/prices.ts` reads the monthly, weekly and annual series. Each section is one component:
 
-`data/manual/chain-prices.json` transcribes the chain pharmacy figures from [Nabavizadeh et al., table 2](https://escholarship.org/content/qt5qs2f3xb/qt5qs2f3xb.pdf). The multi-drug example in `src/Comparison.tsx` uses the invoice reductions in the [FDA competition study](https://www.fda.gov/media/133509/download). The map combines all sildenafil indications and strengths, so it cannot measure erectile dysfunction use.
+| Section | File | Data |
+|---|---|---|
+| Cover, 1996 trial | `Cover.tsx` | Published studies |
+| 100 drugs | `Duds.tsx` | BIO phase success rates, 2011–2020 |
+| Price garden | `Garden.tsx` | `03-patent-cliff` (NADAC). The weed is 5 × generic 20 mg |
+| The fall | `Fall.tsx` | `03-patent-cliff` weekly. One CSS pixel is one cent |
+| The pile | `Pile.tsx` | `04-brand-price` |
+| Florida | `Florida.tsx` | `02-miami` |
+| Price tag | `Counter.tsx` | `chain-prices.json`, `06-cash` |
+
+`Tulip.tsx` draws every flower. `droop` runs from 0 (standing) to 1 (hanging).
+
+`data/manual/chain-prices.json` transcribes [Nabavizadeh et al., table 2](https://escholarship.org/content/qt5qs2f3xb/qt5qs2f3xb.pdf). The competition chart uses the [FDA competition study](https://www.fda.gov/media/133509/download). The Medicare claims map loads only when a reader opens it. It mixes all uses and strengths of sildenafil, so it can't measure erectile dysfunction use.
 
 ## Data refresh
 
