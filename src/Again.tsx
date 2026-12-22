@@ -8,7 +8,7 @@ const ROWS: [string, string, string][] = [
   ["One molecule, two names", "Viagra and Revatio", "Wegovy and Ozempic"],
   ["Its first U.S. approval", "1998", "2017"],
   ["Main U.S. patents end", "2012, then 2020", "2032, says its maker"],
-  ["Who let the generics in", "Teva’s lawyers", "In Canada, an unpaid C$250 bill"],
+  ["Who let the generics in", "Teva’s lawyers", "An unpaid C$250 bill"],
 ];
 
 function Field() {
@@ -33,8 +33,8 @@ function Field() {
           );
         })}
       </svg>
-      <button className="big-button" onClick={() => setWilt(!wilt)}>
-        <PillIcon /> {wilt ? "One for the road" : "That’ll last about a week"}
+      <button className="big-button" style={{ visibility: wilt ? "visible" : "hidden" }} onClick={() => setWilt(false)}>
+        <PillIcon /> One for the road
       </button>
     </div>
   );

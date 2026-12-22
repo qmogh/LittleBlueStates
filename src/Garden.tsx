@@ -294,8 +294,7 @@ export function Deal() {
             <h3>It grows</h3>
             <p>
               By December 2017 the same pill costs <b>{money(dec17.brand!)}</b>.
-              Nothing about it has changed. Nobody else is allowed to sell one,
-              so the price goes where Pfizer wants it to go.
+              It’s the same pill. Pfizer just keeps raising the price.
             </p>
           </article>
           <article>
@@ -339,7 +338,7 @@ export function Gate() {
   return (
     <section className="gate">
       <div className="prose">
-        <h2>Two flowers in the garden. A crowd at the gate.</h2>
+        <h2>There’s a crowd at the garden gate.</h2>
         <p>
           So it’s the spring of 2018, and a pharmacy that wants Viagra has two
           choices: the blue one, or a generic that exists because of a lawsuit.
@@ -381,13 +380,6 @@ export function Gate() {
           </p>
         </div>
       </figure>
-      <div className="prose">
-        <p>
-          The head start is a prize. The law gives it to the first company
-          willing to take on a patent. Teva’s ran out in June 2018.
-        </p>
-        <p className="pull">What happens to a $26 pill when anyone can sell it?</p>
-      </div>
     </section>
   );
 }

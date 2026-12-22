@@ -104,7 +104,7 @@ function Trial() {
 
   return (
     <figure className="trial" ref={box}>
-      <figcaption>The trial, sped up. One second is one minute.</figcaption>
+      <figcaption>The trial, sped up.</figcaption>
       <div className="arms">
         {ARMS.map((arm, i) => (
           <div key={arm.name}>
@@ -160,7 +160,7 @@ export function Accident() {
       </p>
       <p>
         That isn’t how it usually goes. Viagra flunked one job and turned out
-        to be spectacular at another. When most drugs flunk, there’s no second
+        to be spectacular at another. When most drugs fail, there’s no second
         job. The years and the money are just gone, and nobody ever hears the
         name.
       </p>

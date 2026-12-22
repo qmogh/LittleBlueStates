@@ -22,7 +22,9 @@ const REASONS = [
 // Each trial is one sweep across the grid, with a beat to read its name first.
 const PAUSE = 650;
 const PASS = [2100, 2000, 1500, 1100];
-const TOTAL = PASS.reduce((sum, ms) => sum + ms + PAUSE, 0);
+// Then hold, so the FDA’s reject finishes falling before the result shows.
+const HOLD = 1000;
+const TOTAL = PASS.reduce((sum, ms) => sum + ms + PAUSE, HOLD);
 
 function deal() {
   const deck = STAGES.flatMap((s, i) => Array<number>(s.n).fill(i));
@@ -52,6 +54,7 @@ export function Duds() {
   const sweeping = clock !== null && clock < TOTAL;
   const done = byHand || (clock !== null && clock >= TOTAL);
   const { pass, x } = sweepAt(clock ?? 0);
+  const trial = STAGES[Math.min(pass, WIN - 1)];
 
   function sweep() {
     setCols(getComputedStyle(grid.current!).gridTemplateColumns.split(" ").length);
@@ -102,7 +105,7 @@ export function Duds() {
         <div className="verdict" ref={verdict} tabIndex={-1} role={sweeping ? undefined : "status"}>
           {sweeping ? (
             <>
-              <b>{STAGES[pass].name}.</b> {STAGES[pass].ask} <span className="left">{left} left</span>
+              <b>{trial.name}.</b> {trial.ask} <span className="left">{left} left</span>
             </>
           ) : done ? (
             <>
@@ -139,7 +142,7 @@ export function Duds() {
               </button>
             );
           })}
-          {sweeping && x > 0 && <div className="beam" style={{ left: `${x * 100}%` }} />}
+          {sweeping && x > 0 && pass < WIN && <div className="beam" style={{ left: `${x * 100}%` }} />}
         </div>
         {!sweeping && !done && (
           <button className="text-button" onClick={sweep}>

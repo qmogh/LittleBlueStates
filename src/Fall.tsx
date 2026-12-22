@@ -13,12 +13,11 @@ const place = (price: number) => ({ "--y": `${px(price)}px` }) as CSSProperties;
 // The survey is weekly, so every price between two dated notes is one jump.
 const NOTES: { price: number; text: string; date?: string; big?: string }[] = [
   { price: TOP, date: "September 12, 2018", text: "Generic Viagra costs pharmacies $26.02. It’s been about $26 for five months." },
-  { price: 21, text: "The next price report is one week away. This is that week." },
-  { price: 16.02, big: "−$10", text: "Same week." },
-  { price: 12, text: "You’re now passing a decent sandwich. Same week." },
-  { price: 8, text: "A bad sandwich. Still the same week." },
+  { price: 16.02, big: "−$10", text: "" },
+  { price: 12, text: "Generic Viagra is now the cost of a decent sandwich." },
+  { price: 8, text: "Now a bad sandwich." },
   { price: LEDGE, date: "September 19, 2018", text: "$4.38. That took seven days." },
-  { price: 2.5, text: "It holds for three more reports. Then it drops again." },
+  { price: 2.5, text: "It holds for three more weeks. Then it drops again." },
 ];
 function when(price: number) {
   if (price > TOP - 0.3) return "Sept. 12";
@@ -55,7 +54,8 @@ export function Fall() {
       <div className="prose">
         <h2>Everyone gets in. The price collapses.</h2>
         <p>
-          It held through the summer. Then, in five weeks, it was gone. You’re
+          Teva’s head start ended in June 2018. The $26 price held through the
+          summer. Then, in five weeks, it was gone. You’re
           about to fall with it, drawn to scale: every pixel you scroll is one
           cent off the price of a pill.
         </p>

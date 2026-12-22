@@ -32,8 +32,8 @@ export function Press() {
           <PillIcon />
           <strong>~{cents}</strong>
           <p>
-            <b>Pill no. 2.</b> What it costs to make: some powder and a
-            machine.
+            <b>Pill no. 2, the generic.</b> What it costs to make: some
+            powder and a machine.
           </p>
         </div>
       </div>
@@ -64,8 +64,8 @@ export function Press() {
           )}
         </p>
         <small>
-          {cents} is our estimate for the ingredients plus pressing and
-          packing one tablet. <a href="#s-cost">How we got it</a>
+          {cents} is <a href="#s-cost">our estimate</a> for the ingredients
+          plus pressing and packing one tablet.
         </small>
       </div>
       <div className="prose">

@@ -153,7 +153,7 @@ export function Pile() {
         <p className="jar">Generic Viagra. Same drug, same 100 mg.</p>
         <canvas ref={canvas} role="img" aria-label={`A pile of ${COUNT} white generic tablets`} />
         <small>
-          They’re all there. Poke them. <a href="#s-pile">How we counted</a>
+          They’re all there. <a href="#s-pile">How we counted</a>
         </small>
       </figure>
       <div className="prose">

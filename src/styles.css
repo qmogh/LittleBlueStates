@@ -185,8 +185,8 @@ main > .accident { width: 100%; padding-inline: max(22px, 50% - 310px); backgrou
 .cards p + p { margin-top: 1em; }
 
 /* Gate */
-.gate { background: var(--sky); padding-top: 60px; }
-.gate figure { width: min(1000px, 100% - 36px); margin: 30px auto 60px; }
+.gate { background: var(--sky); padding-block: 60px 0; }
+.gate figure { width: min(1000px, 100% - 36px); margin: 30px auto 0; }
 .gate svg { width: 100%; }
 .fence path { fill: #fff; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 .waiting > g { animation: jostle 1.9s ease-in-out infinite; transform-origin: 0 0; }
